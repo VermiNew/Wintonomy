@@ -26,6 +26,7 @@ Import-Module (Join-Path $ModulesDir 'ui\colors.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'ui\output.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'ui\banners.psm1')   -Force
 Import-Module (Join-Path $ModulesDir 'core\logging.psm1') -Force
+Import-Module (Join-Path $ModulesDir 'core\confirm.psm1') -Force
 
 # ── Entry point ───────────────────────────────────────────────
 
