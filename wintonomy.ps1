@@ -23,6 +23,7 @@ $ErrorActionPreference = 'Stop'
 $ModulesDir = Join-Path $PSScriptRoot 'modules'
 
 Import-Module (Join-Path $ModulesDir 'ui\colors.psm1') -Force
+Import-Module (Join-Path $ModulesDir 'ui\output.psm1') -Force
 
 # ── Test mode ─────────────────────────────────────────────────
 
@@ -46,6 +47,16 @@ function Show-DiagnosticInfo {
 
     Write-Host ""
     Write-Host "  $($C.Green)✓$($C.R)  $($C.Silver)colors.psm1 loaded — $($C.Count) entries$($C.R)"
+    Write-Host ""
+
+    # ── Status functions demo ─────────────────────────────
+    Write-Host "  $($C.Bold)$($C.Silver)Status functions:$($C.R)"
+    Write-Host ""
+    Write-OK   'Operation completed successfully'
+    Write-Fail 'Something went wrong'
+    Write-Warn 'Proceed with caution'
+    Write-Skip 'This step'
+    Write-Step 'Doing something right now'
     Write-Host ""
 }
 
