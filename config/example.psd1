@@ -51,7 +51,12 @@
 
     # ── Apps ──────────────────────────────────────────────────
     # Groups of apps to install via winget.
-    # Each key is a group label, each value is a list of winget IDs.
+    # Each entry is either a plain winget ID (string) or a hashtable
+    # with options: Id, Name, Interactive, Force.
+    #
+    #   'Mozilla.Firefox'                         # simple — silent install
+    #   @{ Id = 'Git.Git'; Interactive = $true }  # show installer UI
+    #   @{ Id = 'App.Id';  Force = $true }        # reinstall if broken
 
     Apps = @{
         Browsers = @(
@@ -62,8 +67,8 @@
             '7zip.7zip'
         )
         Dev = @(
-            'Git.Git'
-            'Microsoft.VisualStudioCode'
+            @{ Id = 'Git.Git';                        Interactive = $true }
+            @{ Id = 'Microsoft.VisualStudioCode';      Interactive = $true }
         )
     }
 

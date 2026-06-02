@@ -28,13 +28,25 @@ function Install-AppGroup {
     $C      = $global:CLR
 
     for ($i = 0; $i -lt $total; $i++) {
-        $id  = $Ids[$i]
-        $num = "$($i + 1)/$total"
+        $entry = $Ids[$i]
+        $num   = "$($i + 1)/$total"
 
-        Write-Host "  $($C.DimGray)[$num]$($C.R)" -NoNewline
-        Write-Host ""
+        Write-Host "  $($C.DimGray)[$num]$($C.R)"
 
-        $result = Install-Package -Id $id -Name $id
+        # Entry can be a plain string or a hashtable with options
+        if ($entry -is [string]) {
+            $result = Install-Package -Id $entry -Name $entry
+        } else {
+            $id          = $entry.Id
+            $name        = if ($entry.Name)        { $entry.Name }        else { $id }
+            $interactive = if ($entry.Interactive)  { $entry.Interactive }  else { $false }
+            $force       = if ($entry.Force)        { $entry.Force }        else { $false }
+
+            $result = Install-Package -Id $id -Name $name `
+                -Interactive:$interactive `
+                -Force:$force
+        }
+
         if ($result) { $ok++ } else { $failed++ }
     }
 
