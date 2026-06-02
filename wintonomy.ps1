@@ -53,6 +53,7 @@ Import-Module (Join-Path $ModulesDir 'core\confirm.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'core\utils.psm1')      -Force
 Import-Module (Join-Path $ModulesDir 'system\identity.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'system\os.psm1')       -Force
+Import-Module (Join-Path $ModulesDir 'system\power.psm1')    -Force
 
 # ── Startup checks ────────────────────────────────────────────
 
@@ -115,4 +116,6 @@ if ($cfg) {
     if ($feat.SetDriveLabel   -and $sys.DriveLabel)   { Set-DriveLabel   -Label $sys.DriveLabel  }
     if ($feat.EnableLongPaths)                         { Enable-LongPaths }
     if ($feat.SetExplorerSettings)                     { Set-ExplorerSettings }
+    if ($feat.SetPowerPlan -and $sys.PowerPlan)        { Set-PowerPlan -Plan $sys.PowerPlan }
+    if ($feat.DisableHibernation)                      { Disable-Hibernation }
 }

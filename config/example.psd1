@@ -16,6 +16,7 @@
     System = @{
         ComputerName = 'MY-PC'        # new hostname (requires restart)
         DriveLabel   = 'Win SYS'      # label for the C: partition
+        PowerPlan    = 'High Performance'  # High Performance / Balanced / Power Saver
     }
 
     # ── Features ──────────────────────────────────────────────
@@ -27,8 +28,9 @@
         SetDriveLabel    = $true
         EnableLongPaths      = $true
         SetExplorerSettings = $true
-        SetPowerPlan     = $true
-        SetPagefile      = $false
+        SetPowerPlan      = $true
+        DisableHibernation = $false
+        SetPagefile        = $false
         ConfigureDns     = $false
         DisableTelemetry = $false
         RemoveBloatware  = $false
