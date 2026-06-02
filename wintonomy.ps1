@@ -118,6 +118,9 @@ if ($cfg) {
     if ($feat.EnableLongPaths)                         { Enable-LongPaths }
     if ($feat.SetExplorerSettings)                     { Set-ExplorerSettings }
     if ($feat.SetPowerPlan -and $sys.PowerPlan)        { Set-PowerPlan -Plan $sys.PowerPlan }
+    if ($feat.SetPowerTimeouts -and $sys.PowerTimeouts) {
+        Set-PowerTimeouts -DiskMinutes $sys.PowerTimeouts.DiskMinutes -SleepMinutes $sys.PowerTimeouts.SleepMinutes
+    }
     if ($feat.DisableHibernation)                      { Disable-Hibernation }
     if ($feat.ConfigureDns -and $sys.Dns)              { Set-DnsServers -Preset $sys.Dns }
 }

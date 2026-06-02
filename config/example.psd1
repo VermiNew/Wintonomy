@@ -16,7 +16,11 @@
     System = @{
         ComputerName = 'MY-PC'        # new hostname (requires restart)
         DriveLabel   = 'Win SYS'      # label for the C: partition
-        PowerPlan    = 'High Performance'  # High Performance / Balanced / Power Saver
+        PowerPlan    = 'Ultimate Performance'  # Ultimate Performance / High Performance / Balanced
+        PowerTimeouts = @{
+            DiskMinutes  = 15   # turn off disk after N minutes (0 = never)
+            SleepMinutes = 0    # sleep after N minutes (0 = never)
+        }
         Dns          = 'Cloudflare'          # Cloudflare / Google / Quad9
     }
 
@@ -30,6 +34,7 @@
         EnableLongPaths      = $true
         SetExplorerSettings = $true
         SetPowerPlan      = $true
+        SetPowerTimeouts   = $true
         DisableHibernation = $false
         SetPagefile        = $false
         ConfigureDns      = $false
