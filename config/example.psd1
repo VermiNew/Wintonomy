@@ -45,6 +45,7 @@
         DisableCopilot         = $false
         DisableRecall          = $false
         DisableGameDvr         = $false
+        SetWindowsUpdatePolicy = $false
         RemoveBloatware        = $false
     }
 

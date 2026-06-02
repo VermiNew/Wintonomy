@@ -56,6 +56,7 @@ Import-Module (Join-Path $ModulesDir 'system\os.psm1')       -Force
 Import-Module (Join-Path $ModulesDir 'system\power.psm1')    -Force
 Import-Module (Join-Path $ModulesDir 'system\network.psm1')  -Force
 Import-Module (Join-Path $ModulesDir 'system\privacy.psm1')  -Force
+Import-Module (Join-Path $ModulesDir 'system\update.psm1')   -Force
 
 # ── Startup checks ────────────────────────────────────────────
 
@@ -131,4 +132,5 @@ if ($cfg) {
     if ($feat.DisableCopilot)                          { Disable-Copilot }
     if ($feat.DisableRecall)                           { Disable-Recall }
     if ($feat.DisableGameDvr)                          { Disable-GameDvr }
+    if ($feat.SetWindowsUpdatePolicy)                  { Set-WindowsUpdatePolicy }
 }
