@@ -41,7 +41,7 @@ function Write-Fail {
 function Write-Warn {
     param([Parameter(Mandatory)][string]$Text)
     $C = $global:CLR
-    Write-Host "  $($C.Yellow)⚠$($C.R)  $($C.Yellow)$Text$($C.R)"
+    Write-Host "  $($C.Yellow)▲$($C.R)  $($C.Yellow)$Text$($C.R)"
     script:_Log $Text 'WARN'
 }
 
