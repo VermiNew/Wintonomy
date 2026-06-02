@@ -6,11 +6,13 @@
 # Usage:
 #   pwsh -File .\wintonomy.ps1
 #   pwsh -File .\wintonomy.ps1 -Config .\config\example.psd1
+#   pwsh -File .\wintonomy.ps1 -Config .\config\user.local.psd1 -Force
 # =============================================================
 
 [CmdletBinding()]
 param(
-    [string]$Config    # path to .psd1 config file
+    [string]$Config,    # path to .psd1 config file
+    [switch]$Force      # skip all "already done" checks
 )
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -18,19 +20,87 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# ── Self-elevation ────────────────────────────────────────────
+# Must happen before module imports — no point loading modules
+# just to immediately relaunch. Uses Windows Terminal if available,
+# falls back to plain pwsh.
+
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+    [Security.Principal.WindowsBuiltInRole]::Administrator)
+
+if (-not $isAdmin) {
+    $argList = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`""
+    if ($Config) { $argList += " -Config `"$Config`""  }
+    if ($Force)  { $argList += ' -Force' }
+
+    if (Get-Command wt.exe -ErrorAction SilentlyContinue) {
+        Start-Process wt.exe -Verb RunAs -ArgumentList "pwsh $argList"
+    } else {
+        Start-Process pwsh   -Verb RunAs -ArgumentList $argList
+    }
+    exit 0
+}
+
 # ── Module imports ────────────────────────────────────────────
 
 $ModulesDir = Join-Path $PSScriptRoot 'modules'
 
-Import-Module (Join-Path $ModulesDir 'ui\colors.psm1') -Force
-Import-Module (Join-Path $ModulesDir 'ui\output.psm1') -Force
+Import-Module (Join-Path $ModulesDir 'ui\colors.psm1')    -Force
+Import-Module (Join-Path $ModulesDir 'ui\output.psm1')    -Force
 Import-Module (Join-Path $ModulesDir 'ui\banners.psm1')   -Force
 Import-Module (Join-Path $ModulesDir 'core\logging.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'core\confirm.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'core\utils.psm1')   -Force
 
-# ── Entry point ───────────────────────────────────────────────
+# ── Startup checks ────────────────────────────────────────────
+
+if (-not (Test-IsPwsh7)) {
+    Write-Host "ERROR: PowerShell 7+ required. Current: $($PSVersionTable.PSVersion)" -ForegroundColor Red
+    exit 1
+}
+
+# ── Global flags ──────────────────────────────────────────────
+
+$global:WINTONOMY_FORCE = $Force.IsPresent
+
+# ── Logging ───────────────────────────────────────────────────
 
 $logFile = Initialize-Log
-Write-Banner 'WINTONOMY' "PowerShell $($PSVersionTable.PSVersion)   $env:USERNAME @ $env:COMPUTERNAME"
+Write-Log "Config: $(if ($Config) { $Config } else { '(none)' })" 'INFO'
+Write-Log "Force:  $($global:WINTONOMY_FORCE)" 'INFO'
+
+# ── Config loading ────────────────────────────────────────────
+
+$cfg = $null
+
+if ($Config) {
+    if (-not (Test-Path $Config)) {
+        Write-Fail "Config file not found: $Config"
+        exit 1
+    }
+    try {
+        $cfg = Import-PowerShellDataFile (Resolve-Path $Config)
+        Write-Log "Loaded config: $($cfg.ProfileName)" 'INFO'
+    } catch {
+        Write-Fail "Failed to load config: $($_.Exception.Message)"
+        exit 1
+    }
+}
+
+# ── Banner ────────────────────────────────────────────────────
+
+$subtitle = if ($cfg) {
+    "$($cfg.ProfileName)   |   $env:USERNAME @ $env:COMPUTERNAME"
+} else {
+    "PowerShell $($PSVersionTable.PSVersion)   |   $env:USERNAME @ $env:COMPUTERNAME"
+}
+
+Write-Banner 'WINTONOMY' $subtitle
 Write-Log 'Wintonomy started' 'INFO'
+
+if (-not $cfg) {
+    Write-Warn 'No config file specified — nothing to do.'
+    Write-Step "Run: pwsh -File .\wintonomy.ps1 -Config .\config\example.psd1"
+}
+
+# (module steps go here)
