@@ -31,8 +31,9 @@
     Features = @{
         SetComputerName  = $true
         SetDriveLabel    = $true
-        EnableLongPaths      = $true
-        SetExplorerSettings = $true
+        EnableLongPaths       = $true
+        SetExplorerSettings   = $true
+        DisableSearchIndexing = $true
         SetPowerPlan      = $true
         SetPowerTimeouts   = $true
         DisableHibernation = $false

@@ -79,6 +79,55 @@ function Set-ExplorerSettings {
             Write-Skip 'Hidden files'
         }
     }
+
+    # Restart Explorer so changes take effect immediately
+    Write-Step 'Restarting Explorer to apply changes...'
+    try {
+        Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 800
+        Start-Process explorer
+        Write-OK 'Explorer restarted'
+    } catch {
+        Write-Warn "Could not restart Explorer: $($_.Exception.Message)"
+    }
 }
 
-Export-ModuleMember -Function Enable-LongPaths, Set-ExplorerSettings
+# ── Disable-SearchIndexing ─────────────────────────────────────────
+# Disables Windows Search indexing on the C: drive.
+# Recommended for SSDs — reduces unnecessary writes.
+# Idempotent.
+
+function Disable-SearchIndexing {
+    param([string]$DriveLetter = 'C')
+
+    Write-Header "Search indexing (${DriveLetter}:)"
+
+    try {
+        $vol = Get-WmiObject -Class Win32_Volume -Filter "DriveLetter='${DriveLetter}:'" -ErrorAction Stop
+    } catch {
+        Write-Fail "Volume ${DriveLetter}: not found"
+        return
+    }
+
+    if (Test-ShouldSkip -Done ($vol.IndexingEnabled -eq $false) -Label 'SearchIndexing') {
+        Write-Skip "Search indexing already disabled on ${DriveLetter}:"
+        return
+    }
+
+    Write-Step "Disable indexing on ${DriveLetter}: (reduces SSD writes)"
+
+    if (-not (Confirm-Step "Disable search indexing on ${DriveLetter}:?")) {
+        Write-Skip 'Search indexing'
+        return
+    }
+
+    try {
+        $vol.IndexingEnabled = $false
+        $vol.Put() | Out-Null
+        Write-OK "Search indexing disabled on ${DriveLetter}:"
+    } catch {
+        Write-Fail "Failed to disable indexing: $($_.Exception.Message)"
+    }
+}
+
+Export-ModuleMember -Function Enable-LongPaths, Set-ExplorerSettings, Disable-SearchIndexing

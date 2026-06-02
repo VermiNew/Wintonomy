@@ -118,6 +118,7 @@ if ($cfg) {
     if ($feat.SetDriveLabel   -and $sys.DriveLabel)   { Set-DriveLabel   -Label $sys.DriveLabel  }
     if ($feat.EnableLongPaths)                         { Enable-LongPaths }
     if ($feat.SetExplorerSettings)                     { Set-ExplorerSettings }
+    if ($feat.DisableSearchIndexing)                   { Disable-SearchIndexing }
     if ($feat.SetPowerPlan -and $sys.PowerPlan)        { Set-PowerPlan -Plan $sys.PowerPlan }
     if ($feat.SetPowerTimeouts -and $sys.PowerTimeouts) {
         Set-PowerTimeouts -DiskMinutes $sys.PowerTimeouts.DiskMinutes -SleepMinutes $sys.PowerTimeouts.SleepMinutes
