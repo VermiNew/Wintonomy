@@ -77,15 +77,17 @@
 
     Dev = @{
         Git = @{
-            UserName  = 'Your Name'
-            UserEmail = 'you@example.com'
+            UserName      = 'Your Name'
+            UserEmail     = 'you@example.com'
             DefaultBranch = 'main'
+            Editor        = 'code --wait'   # optional, defaults to 'code --wait'
         }
+        GitHub = $false   # set to $true to run 'gh auth login'
         Npm = @{
-            Globals = @()             # e.g. @('typescript', 'pnpm')
+            Globals = @()   # e.g. @('typescript', 'pnpm', '@ampcode/cli')
         }
         Pip = @{
-            Globals = @()             # e.g. @('ruff', 'mypy')
+            Globals = @()   # e.g. @('ruff', 'mypy', 'httpie')
         }
     }
 }

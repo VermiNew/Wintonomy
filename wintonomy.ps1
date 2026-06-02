@@ -59,6 +59,8 @@ Import-Module (Join-Path $ModulesDir 'system\privacy.psm1')  -Force
 Import-Module (Join-Path $ModulesDir 'system\update.psm1')   -Force
 Import-Module (Join-Path $ModulesDir 'apps\packages.psm1')   -Force
 Import-Module (Join-Path $ModulesDir 'apps\groups.psm1')     -Force
+Import-Module (Join-Path $ModulesDir 'dev\vcs.psm1')         -Force
+Import-Module (Join-Path $ModulesDir 'dev\runtimes.psm1')    -Force
 
 # ── Startup checks ────────────────────────────────────────────
 
@@ -141,4 +143,15 @@ if ($cfg) {
 
 if ($cfg -and $cfg.Apps) {
     Install-AllGroups -Apps $cfg.Apps
+}
+
+# ── Dev ──────────────────────────────────────────────────
+
+if ($cfg -and $cfg.Dev) {
+    $dev = $cfg.Dev
+
+    if ($dev.Git)    { Set-GitConfig -GitConfig $dev.Git }
+    if ($dev.GitHub) { Invoke-GhLogin }
+    if ($dev.Npm)    { Install-NpmGlobals -Packages $dev.Npm.Globals }
+    if ($dev.Pip)    { Install-PipGlobals -Packages $dev.Pip.Globals }
 }
