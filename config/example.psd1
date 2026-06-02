@@ -25,7 +25,8 @@
     Features = @{
         SetComputerName  = $true
         SetDriveLabel    = $true
-        EnableLongPaths  = $true
+        EnableLongPaths      = $true
+        SetExplorerSettings = $true
         SetPowerPlan     = $true
         SetPagefile      = $false
         ConfigureDns     = $false
