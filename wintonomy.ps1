@@ -50,7 +50,8 @@ Import-Module (Join-Path $ModulesDir 'ui\output.psm1')    -Force
 Import-Module (Join-Path $ModulesDir 'ui\banners.psm1')   -Force
 Import-Module (Join-Path $ModulesDir 'core\logging.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'core\confirm.psm1') -Force
-Import-Module (Join-Path $ModulesDir 'core\utils.psm1')   -Force
+Import-Module (Join-Path $ModulesDir 'core\utils.psm1')      -Force
+Import-Module (Join-Path $ModulesDir 'system\identity.psm1') -Force
 
 # ── Startup checks ────────────────────────────────────────────
 
@@ -103,4 +104,12 @@ if (-not $cfg) {
     Write-Step "Run: pwsh -File .\wintonomy.ps1 -Config .\config\example.psd1"
 }
 
-# (module steps go here)
+# ── System steps ─────────────────────────────────────────────
+
+if ($cfg) {
+    $sys = $cfg.System
+    $feat = $cfg.Features
+
+    if ($feat.SetComputerName -and $sys.ComputerName) { Set-ComputerName -Name $sys.ComputerName }
+    if ($feat.SetDriveLabel   -and $sys.DriveLabel)   { Set-DriveLabel   -Label $sys.DriveLabel  }
+}
