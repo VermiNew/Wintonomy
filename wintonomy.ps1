@@ -55,6 +55,7 @@ Import-Module (Join-Path $ModulesDir 'system\identity.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'system\os.psm1')       -Force
 Import-Module (Join-Path $ModulesDir 'system\power.psm1')    -Force
 Import-Module (Join-Path $ModulesDir 'system\network.psm1')  -Force
+Import-Module (Join-Path $ModulesDir 'system\privacy.psm1')  -Force
 
 # ── Startup checks ────────────────────────────────────────────
 
@@ -123,4 +124,7 @@ if ($cfg) {
     }
     if ($feat.DisableHibernation)                      { Disable-Hibernation }
     if ($feat.ConfigureDns -and $sys.Dns)              { Set-DnsServers -Preset $sys.Dns }
+    if ($feat.DisableTelemetry)                        { Disable-Telemetry }
+    if ($feat.DisableAdvertisingId)                    { Disable-AdvertisingId }
+    if ($feat.DisableActivityHistory)                  { Disable-ActivityHistory }
 }

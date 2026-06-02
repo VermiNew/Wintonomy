@@ -38,8 +38,10 @@
         DisableHibernation = $false
         SetPagefile        = $false
         ConfigureDns      = $false
-        DisableTelemetry = $false
-        RemoveBloatware  = $false
+        DisableTelemetry      = $false
+        DisableAdvertisingId  = $false
+        DisableActivityHistory = $false
+        RemoveBloatware       = $false
     }
 
     # ── Apps ──────────────────────────────────────────────────
