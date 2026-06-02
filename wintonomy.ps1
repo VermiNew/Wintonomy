@@ -127,4 +127,7 @@ if ($cfg) {
     if ($feat.DisableTelemetry)                        { Disable-Telemetry }
     if ($feat.DisableAdvertisingId)                    { Disable-AdvertisingId }
     if ($feat.DisableActivityHistory)                  { Disable-ActivityHistory }
+    if ($feat.DisableCopilot)                          { Disable-Copilot }
+    if ($feat.DisableRecall)                           { Disable-Recall }
+    if ($feat.DisableGameDvr)                          { Disable-GameDvr }
 }

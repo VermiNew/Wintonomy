@@ -128,4 +128,117 @@ function Disable-ActivityHistory {
     }
 }
 
-Export-ModuleMember -Function Disable-Telemetry, Disable-AdvertisingId, Disable-ActivityHistory
+# ── Disable-Copilot ──────────────────────────────────────────────
+# Turns off Windows Copilot via policy registry key.
+# Idempotent.
+
+function Disable-Copilot {
+    Write-Header 'Windows Copilot'
+
+    $regPath = 'HKCU:\Software\Policies\Microsoft\Windows\WindowsCopilot'
+    $current = (Get-ItemProperty -Path $regPath -Name TurnOffWindowsCopilot -ErrorAction SilentlyContinue).TurnOffWindowsCopilot
+
+    if (Test-ShouldSkip -Done ($current -eq 1) -Label 'Copilot') {
+        Write-Skip 'Copilot already disabled'
+        return
+    }
+
+    Write-Step 'Disable Windows Copilot'
+
+    if (-not (Confirm-Step 'Disable Windows Copilot?')) {
+        Write-Skip 'Copilot'
+        return
+    }
+
+    try {
+        if (-not (Test-Path $regPath)) { New-Item -Path $regPath -Force | Out-Null }
+        Set-ItemProperty -Path $regPath -Name TurnOffWindowsCopilot -Value 1 -Type DWord -ErrorAction Stop
+        Write-OK 'Windows Copilot disabled'
+    } catch {
+        Write-Fail "Failed to disable Copilot: $($_.Exception.Message)"
+    }
+}
+
+# ── Disable-Recall ────────────────────────────────────────────────
+# Disables the AI Recall feature (screenshots everything you do).
+# Uses DISM — may not be available on all editions.
+# Idempotent.
+
+function Disable-Recall {
+    Write-Header 'Windows Recall'
+
+    Write-Step 'Check Recall feature status'
+
+    # Check if Recall feature exists on this system
+    $featureInfo = dism /Online /Get-FeatureInfo /FeatureName:Recall 2>&1
+    if ($LASTEXITCODE -ne 0 -or ($featureInfo -match 'not found|Feature name Recall is unknown')) {
+        Write-Skip 'Recall feature not present on this edition'
+        return
+    }
+
+    $enabled = $featureInfo -match 'State\s*:\s*Enabled'
+    if (Test-ShouldSkip -Done (-not $enabled) -Label 'Recall') {
+        Write-Skip 'Recall already disabled'
+        return
+    }
+
+    if (-not (Confirm-Step 'Disable Windows Recall (AI screenshot feature)?')) {
+        Write-Skip 'Recall'
+        return
+    }
+
+    try {
+        $result = dism /Online /Disable-Feature /FeatureName:Recall /NoRestart 2>&1
+        if ($LASTEXITCODE -eq 0 -or $LASTEXITCODE -eq 3010) {
+            Write-OK 'Recall disabled'
+            if ($LASTEXITCODE -eq 3010) { Write-Warn 'Restart required to complete Recall removal' }
+        } else {
+            throw ($result | Select-String 'Error' | Select-Object -First 1)
+        }
+    } catch {
+        Write-Fail "Failed to disable Recall: $($_.Exception.Message)"
+    }
+}
+
+# ── Disable-GameDvr ──────────────────────────────────────────────
+# Disables Xbox Game DVR background recording and Game Bar capture.
+# Idempotent.
+
+function Disable-GameDvr {
+    Write-Header 'Game DVR'
+
+    $userPath   = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR'
+    $policyPath = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR'
+
+    $userVal   = (Get-ItemProperty -Path $userPath   -Name AppCaptureEnabled -ErrorAction SilentlyContinue).AppCaptureEnabled
+    $policyVal = (Get-ItemProperty -Path $policyPath -Name AllowGameDVR      -ErrorAction SilentlyContinue).AllowGameDVR
+
+    if (Test-ShouldSkip -Done ($userVal -eq 0 -and $policyVal -eq 0) -Label 'GameDvr') {
+        Write-Skip 'Game DVR already disabled'
+        return
+    }
+
+    Write-Step 'Disable Xbox Game DVR and background recording'
+
+    if (-not (Confirm-Step 'Disable Game DVR?')) {
+        Write-Skip 'Game DVR'
+        return
+    }
+
+    try {
+        # User preference
+        if (-not (Test-Path $userPath)) { New-Item -Path $userPath -Force | Out-Null }
+        Set-ItemProperty -Path $userPath -Name AppCaptureEnabled -Value 0 -Type DWord -ErrorAction Stop
+
+        # Policy (machine-wide)
+        if (-not (Test-Path $policyPath)) { New-Item -Path $policyPath -Force | Out-Null }
+        Set-ItemProperty -Path $policyPath -Name AllowGameDVR -Value 0 -Type DWord -ErrorAction Stop
+
+        Write-OK 'Game DVR disabled'
+    } catch {
+        Write-Fail "Failed to disable Game DVR: $($_.Exception.Message)"
+    }
+}
+
+Export-ModuleMember -Function Disable-Telemetry, Disable-AdvertisingId, Disable-ActivityHistory,
+                              Disable-Copilot, Disable-Recall, Disable-GameDvr
