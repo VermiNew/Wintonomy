@@ -24,8 +24,9 @@ $ModulesDir = Join-Path $PSScriptRoot 'modules'
 
 Import-Module (Join-Path $ModulesDir 'ui\colors.psm1') -Force
 Import-Module (Join-Path $ModulesDir 'ui\output.psm1') -Force
+Import-Module (Join-Path $ModulesDir 'ui\banners.psm1') -Force
 
 # ── Entry point ───────────────────────────────────────────────
 
 # (main logic goes here as modules are added)
-Write-Step 'Wintonomy starting...'
+Write-Banner 'WINTONOMY' "PowerShell $($PSVersionTable.PSVersion)   $env:USERNAME @ $env:COMPUTERNAME"

@@ -6,8 +6,6 @@
 # Logging calls are optional — works without core/logging.psm1.
 # =============================================================
 
-Import-Module (Join-Path $PSScriptRoot 'colors.psm1') -Force
-
 # ── Console helpers ───────────────────────────────────────────
 
 function Get-ConsoleWidth {
